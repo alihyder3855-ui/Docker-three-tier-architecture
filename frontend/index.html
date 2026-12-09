@@ -1,0 +1,150 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali Haider - DevOps Engineer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    color: #e8eefc;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    padding: 30px 15px;
+  }
+  .container { max-width: 950px; margin: auto; }
+  header { text-align: center; margin-bottom: 30px; }
+  header svg { width: 260px; height: auto; filter: drop-shadow(0 0 15px #00d4ff88); }
+  h1 {
+    font-size: 2.2rem; margin-top: 10px; letter-spacing: 2px;
+    background: linear-gradient(90deg, #00d4ff, #7b2ff7, #ff2d95);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { color: #9fb3d9; margin-top: 6px; letter-spacing: 3px; font-size: .9rem; }
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 25px; margin-bottom: 25px;
+    backdrop-filter: blur(10px);
+  }
+  .card h2 { margin-bottom: 15px; color: #00d4ff; }
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  input {
+    flex: 1; min-width: 180px; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid #4b5aa8; background: #1a1840; color: #fff; font-size: 1rem;
+  }
+  input:focus { outline: none; border-color: #00d4ff; box-shadow: 0 0 8px #00d4ff88; }
+  button {
+    padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer;
+    font-weight: bold; font-size: 1rem; color: #fff;
+    background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+    transition: transform .15s;
+  }
+  button:hover { transform: scale(1.05); }
+  table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  th { color: #ff2d95; text-transform: uppercase; font-size: .85rem; letter-spacing: 1px; }
+  .del { padding: 6px 14px; background: linear-gradient(90deg, #ff2d95, #ff6a00); font-size: .85rem; }
+  .empty { text-align: center; color: #9fb3d9; padding: 20px; }
+  footer { text-align: center; color: #7f8fb8; font-size: .85rem; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <!-- DevOps Infinity Logo -->
+    <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#00d4ff"/>
+          <stop offset="50%" stop-color="#7b2ff7"/>
+          <stop offset="100%" stop-color="#ff2d95"/>
+        </linearGradient>
+      </defs>
+      <path d="M150 60 C120 10, 30 10, 30 60 C30 110, 120 110, 150 60
+               C180 10, 270 10, 270 60 C270 110, 180 110, 150 60 Z"
+            fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round"/>
+      <text x="75" y="68" fill="#00d4ff" font-size="22" font-weight="bold" font-family="Arial">DEV</text>
+      <text x="190" y="68" fill="#ff2d95" font-size="22" font-weight="bold" font-family="Arial">OPS</text>
+    </svg>
+    <h1>WELCOME ALI HAIDER</h1>
+    <p class="subtitle">DEVOPS ENGINEER</p>
+  </header>
+
+  <div class="card">
+    <h2>➕ Add Employee</h2>
+    <div class="form-row">
+      <input id="name" placeholder="Name">
+      <input id="address" placeholder="Address">
+      <input id="salary" type="number" placeholder="Salary">
+      <button onclick="addEmployee()">Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>👥 Employee List</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Address</th><th>Salary</th><th>Action</th></tr>
+      </thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+
+  <footer>Docker • Nginx • Node.js • PostgreSQL</footer>
+</div>
+
+<script>
+async function load() {
+  const res = await fetch('/api/employees');
+  const data = await res.json();
+  const tbody = document.getElementById('list');
+  tbody.innerHTML = '';
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">No employees yet</td></tr>';
+    return;
+  }
+  data.forEach(e => {
+    const tr = document.createElement('tr');
+    [e.id, e.name, e.address, Number(e.salary).toLocaleString()].forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    const td = document.createElement('td');
+    const b = document.createElement('button');
+    b.className = 'del'; b.textContent = 'Delete';
+    b.onclick = () => del(e.id);
+    td.appendChild(b); tr.appendChild(td);
+    tbody.appendChild(tr);
+  });
+}
+
+async function addEmployee() {
+  const name = document.getElementById('name').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const salary = document.getElementById('salary').value;
+  if (!name || !address || !salary) { alert('Sab fields bharo!'); return; }
+  await fetch('/api/employees', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, address, salary })
+  });
+  document.getElementById('name').value = '';
+  document.getElementById('address').value = '';
+  document.getElementById('salary').value = '';
+  load();
+}
+
+async function del(id) {
+  await fetch('/api/employees/' + id, { method: 'DELETE' });
+  load();
+}
+
+load();
+</script>
+</body>
+</html> 
